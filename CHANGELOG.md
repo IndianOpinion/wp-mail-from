@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the Composer install now adds the GitHub repository as a `vcs` entry with `"no-api": true` before `composer require`, because the package is not on Packagist yet; the bare command failed. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added

@@ -78,9 +78,35 @@ network-activate it or activate it per site.
 
 ### With Composer
 
+The package is not on Packagist yet (the listing is pending), so a bare
+`composer require` cannot find it. Add the GitHub repository first, then
+require it:
+
 ```sh
+composer config repositories.wp-mail-from '{"type": "vcs", "url": "https://github.com/IndianOpinion/wp-mail-from", "no-api": true}'
 composer require indianopinion/wp-mail-from
 ```
+
+That writes this entry to your `composer.json` (you can also add it by
+hand):
+
+```json
+"repositories": [
+    {
+        "name": "wp-mail-from",
+        "type": "vcs",
+        "url": "https://github.com/IndianOpinion/wp-mail-from",
+        "no-api": true
+    }
+]
+```
+
+`"no-api": true` makes Composer clone the repository over HTTPS instead of
+calling the GitHub API, so it works without a GitHub token. Without it, an
+anonymous install fails once GitHub's limit of 60 API calls an hour is used
+up. The plugin has no runtime dependencies, so nothing else needs a
+repository entry. Once the package is on Packagist, the repository entry can
+go.
 
 The package type is `wordpress-muplugin`. With `composer/installers` and an
 `installer-paths` entry it lands in `mu-plugins/wp-mail-from/`; copy the
