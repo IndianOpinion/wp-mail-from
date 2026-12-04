@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs and tests: a From header with a trailing comment (`Name <addr> (comment)`) is read exactly as core's `wp_mail()` reads it, so the comment stays in the address and the configured identity is used. The README, the PRD (C12) and the parser docblock now say so, and new tests check that the parsed From equals the value core hands to `wp_mail_from`. No behaviour change. ([#7](https://github.com/IndianOpinion/wp-mail-from/issues/7))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added
