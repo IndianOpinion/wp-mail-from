@@ -117,6 +117,19 @@ final class HeaderParserTest extends TestCase
         $this->assertFalse($this->parser->parse('From:   ')->hasFrom(), 'an empty value sets nothing');
     }
 
+    /**
+     * C12: a trailing RFC 5322 comment after the closing bracket is kept in
+     * the address, because core's wp_mail() keeps it (everything after the
+     * first `<`, with `>` removed). The parser predicts core; it does not
+     * repair what core will hand to `wp_mail_from`.
+     */
+    public function testTrailingCommentIsKeptAsCoreKeepsIt(): void
+    {
+        $parsed = $this->parser->parse('From: Alice <alice@example.org> (Alice A)');
+        $this->assertSame('alice@example.org (Alice A)', $parsed->fromAddress);
+        $this->assertSame('Alice', $parsed->fromName);
+    }
+
     /** T20 (C19): Reply-To with several addresses and several headers. */
     public function testReplyTo(): void
     {

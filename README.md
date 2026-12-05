@@ -266,6 +266,14 @@ Details that apply in every mode:
 - An explicit From that is not a valid address is replaced, and a warning is
   logged. Passed through, it would make PHPMailer throw and the message would
   be lost.
+- The From header is read exactly as core's `wp_mail()` reads it, not by a
+  full RFC 5322 parser: everything after the first `<`, with `>` removed. A
+  trailing comment such as `Alice <alice@example.org> (Alice A)` therefore
+  gives the address `alice@example.org (Alice A)`, the same value core hands
+  to `wp_mail_from`. That is not a valid address, so the rule above applies:
+  your identity is used and a warning is logged. Without the plugin, core
+  would refuse to send the message. To keep such a sender, the plugin or
+  form that sets the From must send it without the comment.
 - The original address moves to Reply-To only when the message has no
   Reply-To of its own.
 - When an explicit address has no display name (or the core default name

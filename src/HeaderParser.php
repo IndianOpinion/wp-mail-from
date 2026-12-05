@@ -16,6 +16,9 @@ namespace IndianOpinion\MailFrom;
  * - A line without a colon is skipped.
  * - With several From headers, the last one that yields an address sets the
  *   address, and the last one that carries a name before `<` sets the name.
+ * - The address is everything after the first `<` with every `>` removed, so
+ *   a trailing comment (`Name <addr> (comment)`) stays in the address, as it
+ *   does in core. The result is invalid and handled as C18.
  */
 final class HeaderParser
 {

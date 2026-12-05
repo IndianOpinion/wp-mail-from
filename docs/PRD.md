@@ -137,6 +137,11 @@ Terms used below:
 12. C12. From value shapes: `Name <addr>`, `"Quoted, Name" <addr>`, bare
     `addr`, `<addr>`. Surrounding whitespace is trimmed, quotes around the
     name are removed.
+    The address is everything after the first `<` with `>` removed, as in
+    core, so a trailing comment (`Name <addr> (comment)`) stays in the
+    address and the value is invalid (C18). The plugin predicts what core
+    hands to `wp_mail_from`; it does not parse RFC 5322 more leniently than
+    core.
 13. C13. More than one From header: core keeps the last one, so the plugin
     treats the last one as the explicit From.
 14. C14. An array element with a string key (for example `'From' => 'a@b'`):
