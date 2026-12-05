@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs and tests: a From header with a trailing comment (`Name <addr> (comment)`) is read exactly as core's `wp_mail()` reads it, so the comment stays in the address and the configured identity is used. The README, the PRD (C12) and the parser docblock now say so, and new tests check that the parsed From equals the value the test model of core's `wp_mail()` hands to `wp_mail_from`. No behaviour change; whether to repair such an address instead is open. ([#7](https://github.com/IndianOpinion/wp-mail-from/issues/7))
 
+### Fixed
+
+- README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` entry with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's `mu-plugins` directory rather than `vendor/`: allowing and requiring `composer/installers`, `installer-paths` when `composer.json` is not in the WordPress root, and copying the loader, without which WordPress does not load the plugin's directory. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added
