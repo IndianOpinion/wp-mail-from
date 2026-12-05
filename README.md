@@ -211,8 +211,8 @@ Details that apply in every mode:
   gives the address `alice@example.org (Alice A)`, the same value core hands
   to `wp_mail_from`. That is not a valid address, so the rule above applies:
   your identity is used and a warning is logged. Without the plugin, core
-  would refuse to send the message. To keep such a sender, write the From
-  without the comment.
+  would refuse to send the message. To keep such a sender, the plugin or
+  form that sets the From must send it without the comment.
 - The original address moves to Reply-To only when the message has no
   Reply-To of its own.
 - When an explicit address has no display name (or the core default name

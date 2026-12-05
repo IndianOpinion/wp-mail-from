@@ -8,6 +8,13 @@ declare(strict_types=1);
  * global PHPMailer, setFrom() with $auto false. Written for these tests;
  * attachments, CC, BCC and content type are left out.
  *
+ * The From branch mirrors the `case 'from':` block of wp_mail() in
+ * wp-includes/pluggable.php: the name is what comes before the first `<`
+ * with double quotes removed, and the address is
+ * `trim( str_replace( '>', '', substr( $content, $bracket_pos + 1 ) ) )`.
+ * Tests that compare the parser with this model prove parity with the
+ * model, so keep this block in step with core when core changes.
+ *
  * @param string|list<string> $to
  * @param string|array<int|string, mixed> $headers
  */
