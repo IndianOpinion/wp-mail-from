@@ -78,14 +78,75 @@ network-activate it or activate it per site.
 
 ### With Composer
 
+The package is not on Packagist yet (the listing is pending), so a bare
+`composer require` cannot find it: tell Composer where it lives first. The
+package type is `wordpress-muplugin`, and Composer puts such a package in
+`vendor/`, where WordPress never loads it, unless the project uses
+[`composer/installers`](https://github.com/composer/installers). This package
+does not pull that in, so the project has to. Run these where your
+`composer.json` is (run `composer init` first if there is none):
+
 ```sh
+composer config repositories.wp-mail-from '{"type": "vcs", "url": "https://github.com/IndianOpinion/wp-mail-from", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/wp-mail-from
 ```
 
-The package type is `wordpress-muplugin`. With `composer/installers` and an
-`installer-paths` entry it lands in `mu-plugins/wp-mail-from/`; copy the
-loader next to it as above. No Composer autoloader is needed at runtime: the
-plugin carries its own.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer
+  2.2 and later refuse to run a plugin that `allow-plugins` does not list.
+  Without that line, `composer require composer/installers` stops with
+  "blocked by your allow-plugins config" when it cannot ask (CI, scripts,
+  `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in
+  `wp-content/mu-plugins/wp-mail-from/` relative to `composer.json`. That is
+  your site's `mu-plugins` directory only when `composer.json` sits in the
+  WordPress root (next to `wp-config.php`). If it sits elsewhere, say where
+  `mu-plugins` is **before** requiring the plugin, with the path relative to
+  `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/mu-plugins/{$name}/": ["type:wordpress-muplugin"]}'
+  ```
+
+- `"no-api": true` makes Composer read the repository with git over HTTPS
+  instead of the GitHub API. A plain `vcs` entry reads every branch and tag
+  through the API, which allows anonymous callers 60 requests an hour, so it
+  often fails without a GitHub token on shared machines and CI runners. With
+  `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+The first command writes this entry to your `composer.json` (you can also add
+it by hand):
+
+```json
+"repositories": [
+    {
+        "name": "wp-mail-from",
+        "type": "vcs",
+        "url": "https://github.com/IndianOpinion/wp-mail-from",
+        "no-api": true
+    }
+]
+```
+
+Composer leaves the plugin as a directory inside `mu-plugins`, and WordPress
+does not load subdirectories of `mu-plugins`, so copy the loader next to it,
+as in the must-use install above. Until you do, the plugin does nothing. From
+the directory that holds `composer.json`, when that is the WordPress root:
+
+```sh
+cp wp-content/mu-plugins/wp-mail-from/mu-loader/wp-mail-from-loader.php wp-content/mu-plugins/
+```
+
+For WordPress in `web/`, put `web/` in front of both paths. Bedrock already
+sets `installer-paths` (to `web/app/mu-plugins/`) and allows the plugin, and
+its own autoloader mu-plugin loads must-use plugins from subdirectories, so
+there only the first and last Composer commands are needed and the loader can
+be skipped.
+
+The plugin has no runtime dependencies, so nothing else needs a repository
+entry, and no Composer autoloader is needed at runtime: the plugin carries its
+own. When the Packagist listing is live, the repository entry can go.
 
 ### Without Composer
 
