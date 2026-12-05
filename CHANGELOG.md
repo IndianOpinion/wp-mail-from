@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- README: the Composer install now adds the GitHub repository as a `vcs` entry with `"no-api": true` before `composer require`, because the package is not on Packagist yet; the bare command failed. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
+- README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` entry with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's `mu-plugins` directory rather than `vendor/`: allowing and requiring `composer/installers`, `installer-paths` when `composer.json` is not in the WordPress root, and copying the loader, without which WordPress does not load the plugin's directory. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
 
 ## [0.1.0] - 2026-11-11
 
