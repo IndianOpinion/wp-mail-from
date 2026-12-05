@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IndianOpinion\MailFrom\Tests\Unit;
 
 use IndianOpinion\MailFrom\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * End-to-end through the model of core's wp_mail() in tests/stubs.
@@ -47,6 +48,70 @@ final class MailFlowTest extends TestCase
         $this->assertSame('mail@example.org', $sent['from']);
         $this->assertSame('Example News', $sent['name']);
         $this->assertTrue($this->logContains('invalid explicit From "v***@nowhere"'));
+    }
+
+    /**
+     * C12, C18: the parser's From address is the value core's wp_mail() hands
+     * to `wp_mail_from`, for every shape including a trailing comment. A
+     * filter at priority 1 runs before the plugin's (priority 5), so it sees
+     * core's own value.
+     */
+    #[DataProvider('fromShapes')]
+    public function testParsedFromMatchesWhatCoreHandsToTheFilter(string $header): void
+    {
+        $plugin = $this->plugin();
+        $seen = [];
+        add_filter('wp_mail_from', static function (string $from) use ($plugin, &$seen): string {
+            $seen = [$from, $plugin->handler->state()?->headers->fromAddress];
+
+            return $from;
+        }, 1);
+        wp_mail('reader@example.net', 'Subject', 'Body', [$header]);
+        $this->assertCount(2, $seen);
+        $this->assertSame($seen[0], $seen[1]);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function fromShapes(): array
+    {
+        return [
+            'name and address' => ['From: Jane <jane@visitor.example>'],
+            'quoted name' => ['From: "Jane, V" <jane@visitor.example>'],
+            'bare address' => ['From: jane@visitor.example'],
+            'brackets only' => ['From: <jane@visitor.example>'],
+            'trailing comment' => ['From: Alice <alice@example.org> (Alice A)'],
+        ];
+    }
+
+    /**
+     * C18: a From with a trailing comment is read as core reads it, which is
+     * not a valid address, so the configured identity is used and a warning
+     * is logged. The message is still sent.
+     */
+    public function testTrailingCommentFromIsTreatedAsInvalid(): void
+    {
+        $this->plugin();
+        $sent = $this->send(['From: Alice <alice@example.org> (Alice A)']);
+        $this->assertSame('mail@example.org', $sent['from']);
+        $this->assertSame('Example News', $sent['name']);
+        $this->assertTrue($this->logContains('invalid explicit From'));
+    }
+
+    /**
+     * C18, C57: in dry run the plugin changes nothing, and core itself refuses
+     * the same From. This is why the parser keeps the comment: reading the
+     * address more leniently than core would report a From that core will
+     * not send from.
+     */
+    public function testCoreRefusesTrailingCommentFromWithoutThePlugin(): void
+    {
+        $this->constants['WPMF_DRY_RUN'] = true;
+        $this->plugin();
+        $count = count(\WP::$sent);
+        $this->assertFalse(wp_mail('reader@example.net', 'Subject', 'Body', ['From: Alice <alice@example.org> (Alice A)']));
+        $this->assertCount($count, \WP::$sent);
     }
 
     /** T21 (C20): respect mode keeps the explicit From and name. */
