@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` entry with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's `mu-plugins` directory rather than `vendor/`: allowing and requiring `composer/installers`, `installer-paths` when `composer.json` is not in the WordPress root, and copying the loader, without which WordPress does not load the plugin's directory. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
 
+### Security
+
+- WP-CLI: `set` and `reset` now refuse when `--user` names someone without `manage_options` (or `manage_network_options` with `--network`). Before, `--user=subscriber` could rewrite or delete the From settings. Without `--user` the CLI is trusted as before. ([#16](https://github.com/IndianOpinion/wp-mail-from/issues/16))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added

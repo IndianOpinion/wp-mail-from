@@ -464,6 +464,11 @@ multisite domain rule: a shell user is trusted. It warns when a constant or a
 network lock means the stored value will be ignored. `reset` deletes the
 stored settings; constants still apply.
 
+Without `--user`, WP-CLI is trusted like the shell it runs in. With `--user`,
+`set` and `reset` need the capability the settings screens ask for:
+`manage_options` for the site, `manage_network_options` with `--network`.
+Otherwise they exit with an error and change nothing.
+
 The envelope sender line always reads "envelope sender requested; the
 transport may override it". With PHP's `mail()`, PHPMailer only passes the
 envelope sender to sendmail when the address is safe as a shell argument, and
