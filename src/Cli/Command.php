@@ -107,6 +107,7 @@ final class Command
         if ($network && !is_multisite()) {
             \WP_CLI::error('--network needs a multisite install.');
         }
+        $this->requireCapability($network);
         $result = $this->settings->sanitizeField($field, $value);
         if (!$result['ok']) {
             \WP_CLI::error($result['error']);
@@ -150,6 +151,7 @@ final class Command
     public function reset(array $args, array $assoc): void
     {
         $network = isset($assoc['network']);
+        $this->requireCapability($network);
         \WP_CLI::confirm($network ? 'Delete the network Mail From settings?' : 'Delete this site\'s Mail From settings?', $assoc);
         if ($network) {
             delete_site_option(Options::NETWORK_OPTION);
@@ -158,6 +160,23 @@ final class Command
         }
         $this->resolver->flush();
         \WP_CLI::success('Settings deleted. Constants in wp-config.php, if any, still apply.');
+    }
+
+    /**
+     * WP-CLI without --user is trusted like the shell it runs in. With
+     * --user, set and reset need the capability the settings screens ask
+     * for: manage_options for this site, manage_network_options for the
+     * network.
+     */
+    private function requireCapability(bool $network): void
+    {
+        $capability = $network ? 'manage_network_options' : 'manage_options';
+        if (get_current_user_id() > 0 && !current_user_can($capability)) {
+            \WP_CLI::error(sprintf(
+                'The user given with --user is not allowed to change these settings (needs %s). Run it as an administrator, or without --user.',
+                $capability
+            ));
+        }
     }
 
     private function preview(string $from, string $format): void

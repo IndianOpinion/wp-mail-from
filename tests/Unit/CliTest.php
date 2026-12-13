@@ -141,4 +141,53 @@ final class CliTest extends TestCase
         $this->expectException(\WP_CLI_Halt::class);
         $command->reset([], []);
     }
+
+    /**
+     * Issue #16: with --user naming someone without the screens' capability,
+     * set and reset refuse and change nothing. Without --user, or with an
+     * administrator, they work as before.
+     */
+    public function testSetAndResetCheckTheCapabilityOfANamedUser(): void
+    {
+        $command = $this->command();
+        $this->siteOption(['from' => 'old@example.org']);
+        \WP::$multisite = true;
+        $this->networkOption(['from' => 'net@example.org']);
+
+        \WP::$userId = 7;
+        \WP::$caps = ['read' => true];
+        $calls = [
+            'set' => fn () => $command->set(['from', 'evil@example.org'], []),
+            'set --network' => fn () => $command->set(['from', 'evil@example.org'], ['network' => '']),
+            'reset' => fn () => $command->reset([], ['yes' => '']),
+            'reset --network' => fn () => $command->reset([], ['network' => '', 'yes' => '']),
+        ];
+        foreach ($calls as $name => $call) {
+            try {
+                $call();
+                $this->fail($name . ' must refuse a user without the capability');
+            } catch (\WP_CLI_Halt $e) {
+                $this->assertStringContainsString('not allowed', $e->getMessage(), $name);
+            }
+        }
+        $this->assertSame('old@example.org', get_option(Options::SITE_OPTION)['from']);
+        $this->assertSame('net@example.org', get_site_option(Options::NETWORK_OPTION)['from']);
+
+        // A site administrator may change the site, not the network.
+        \WP::$caps = ['manage_options' => true];
+        $command->set(['from', 'site@example.org'], []);
+        $this->assertSame('site@example.org', get_option(Options::SITE_OPTION)['from']);
+        try {
+            $command->set(['from', 'evil@example.org'], ['network' => '']);
+            $this->fail('a site administrator changed the network settings');
+        } catch (\WP_CLI_Halt $e) {
+            $this->assertStringContainsString('manage_network_options', $e->getMessage());
+        }
+
+        // No --user: trusted like the shell.
+        \WP::$userId = 0;
+        \WP::$caps = [];
+        $command->reset([], ['network' => '', 'yes' => '']);
+        $this->assertFalse(get_site_option(Options::NETWORK_OPTION));
+    }
 }
