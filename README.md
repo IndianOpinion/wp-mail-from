@@ -201,6 +201,8 @@ value without deleting the line.
 | `WPMF_LOG_FAILURES` | `log_failures` | true or false | true | Log every `wp_mail()` failure |
 | `WPMF_FROM_PRIORITY` | none | integer | 5 | Priority of the `wp_mail_from` filters |
 
+A From name saved on the settings screens or with `wp mail-from set` must not contain `<` or `>`: it is plain text, and angle brackets are either markup or an address hidden in the name. Such a name is refused with an error and the stored name is kept.
+
 Derived defaults:
 
 - Address: the site's admin email when it is valid and on the site domain (or

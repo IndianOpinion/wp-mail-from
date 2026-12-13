@@ -94,6 +94,31 @@ final class SettingsTest extends TestCase
         $this->assertStringNotContainsString('<script>', \WP::$settingsErrors[0]['message']);
     }
 
+    /**
+     * Issue #15: a From name with markup or angle brackets is refused with a
+     * settings error, and the stored name is kept. Plain names with other
+     * punctuation still save.
+     */
+    public function testFromNameWithAngleBracketsIsRefused(): void
+    {
+        $this->siteOption(['from_name' => 'Old Name']);
+        foreach (['<script>alert("h15")</script>', 'Bank <ceo@bank.example>', 'a > b'] as $i => $name) {
+            \WP::$settingsErrors = [];
+            $settings = $this->settings();
+            $saved = $settings->sanitizeSiteOption(['from_name' => $name]);
+            $this->assertSame('Old Name', $saved['from_name'], $name);
+            $this->assertSame(['wpmf_from_name'], array_column(\WP::$settingsErrors, 'code'), $name);
+            $this->assertStringNotContainsString('<script>', \WP::$settingsErrors[0]['message']);
+        }
+
+        $result = $this->settings()->sanitizeNetworkOption(['from_name' => '<b>Network</b>']);
+        $this->assertArrayNotHasKey('from_name', $result['settings']);
+        $this->assertCount(1, $result['errors']);
+
+        $saved = $this->settings()->sanitizeSiteOption(['from_name' => 'Tom & Jerry\'s "News" (Daily)']);
+        $this->assertSame('Tom & Jerry\'s "News" (Daily)', $saved['from_name']);
+    }
+
     /** T44 (C43): through update_option, as options.php does it. */
     public function testThroughUpdateOption(): void
     {
