@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Static analysis: `NetworkSettings::renderErrors()` returns early when there is no logged-in user, so the user id passed to `delete_user_meta()` is never 0. PHPStan failed on this line with php-stubs/wordpress-stubs 7.2.0, which turned CI red for every pull request. No change for a logged-in network administrator. ([#14](https://github.com/IndianOpinion/wp-mail-from/issues/14))
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` entry with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's `mu-plugins` directory rather than `vendor/`: allowing and requiring `composer/installers`, `installer-paths` when `composer.json` is not in the WordPress root, and copying the loader, without which WordPress does not load the plugin's directory. ([#5](https://github.com/IndianOpinion/wp-mail-from/issues/5))
 
 ## [0.1.0] - 2026-11-11

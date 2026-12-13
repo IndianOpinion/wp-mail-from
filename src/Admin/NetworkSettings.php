@@ -166,6 +166,9 @@ final class NetworkSettings
             return;
         }
         $userId = get_current_user_id();
+        if ($userId < 1) {
+            return;
+        }
         $errors = get_user_meta($userId, self::ERRORS_META, true);
         if (!is_array($errors) || $errors === []) {
             return;

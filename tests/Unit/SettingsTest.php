@@ -147,6 +147,18 @@ final class SettingsTest extends TestCase
     }
 
     /** Network settings: save validates, locks, allowed domains, capability and nonce. */
+    public function testNetworkErrorsNeedALoggedInUser(): void
+    {
+        \WP::$multisite = true;
+        \WP::$userMeta[0][NetworkSettings::ERRORS_META] = ['stale error'];
+        \WP::$userId = 0;
+        $network = new NetworkSettings($this->options(), $this->settings());
+        ob_start();
+        $network->renderErrors();
+        $this->assertSame('', (string) ob_get_clean());
+        $this->assertSame(['stale error'], \WP::$userMeta[0][NetworkSettings::ERRORS_META], 'no user meta is touched without a user');
+    }
+
     public function testNetworkSave(): void
     {
         \WP::$multisite = true;
