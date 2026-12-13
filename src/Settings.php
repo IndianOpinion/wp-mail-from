@@ -60,7 +60,20 @@ final class Settings
         }
 
         if ($field === 'from_name') {
-            return ['ok' => true, 'value' => $this->validator->cleanName(is_scalar($raw) ? (string) $raw : ''), 'error' => ''];
+            $name = $this->validator->cleanName(is_scalar($raw) ? (string) $raw : '');
+            // A display name is plain text. Angle brackets are markup, or an
+            // address hidden in the name ("Bank <ceo@bank.example>"), which
+            // mail clients can show in place of the real sender.
+            if (strpbrk($name, '<>') !== false) {
+                return [
+                    'ok' => false,
+                    'value' => null,
+                    /* translators: %s: the rejected name. */
+                    'error' => sprintf(__('"%s" is not a usable From name: it must not contain < or >.', 'wp-mail-from'), $name),
+                ];
+            }
+
+            return ['ok' => true, 'value' => $name, 'error' => ''];
         }
 
         $choices = [
